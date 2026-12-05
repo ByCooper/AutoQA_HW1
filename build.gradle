@@ -24,6 +24,6 @@ dependencies {
  */
 tasks.test {
     useJUnitPlatform() {
-        includeTags("one", "api")
+        includeTags("one", "api", "selector")
     }
 }
