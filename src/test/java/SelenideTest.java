@@ -267,7 +267,7 @@ public class SelenideTest {
     }
 
     /**
-     * Тест - Войти в и добавить товар. Проверить уведомление после добавления товара
+     * Тест - Войти в админку и добавить товар. Проверить уведомление после добавления товара
      */
     @Test
     @Tag("UI")
@@ -294,6 +294,7 @@ public class SelenideTest {
             notificationAdd.should(text("Товар успешно добавлен!"));
 
         } finally {
+            //Удаление тестовых данных
             $x("//a").click();
             refresh();
             int clean = Integer.parseInt(Objects.requireNonNull($x("//div[@data-name='Pepsi']").getAttribute("data-id")));
@@ -307,9 +308,14 @@ public class SelenideTest {
 
     }
 
+    /**
+     * Войти в админку и отредактировать товар. Выйти на список товаров и проверить, что изменения применились
+     */
     @Test
     @Tag("UI")
     void update() {
+
+        //Авторизация в админке и редактирование товара
         Response response = given()
                 .spec(api.reqSpecAuth)
                 .body("""
@@ -322,7 +328,10 @@ public class SelenideTest {
                 .when()
                 .patch("/goods/{id}");
 
+        //Обновить страницу
         refresh();
+
+        //Проверить применение редактирования к товару
         $x("//div[@data-name='Хлеб']/div").should(text("200 ₽"));
     }
 }
