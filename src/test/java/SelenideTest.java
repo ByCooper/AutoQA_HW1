@@ -1,30 +1,59 @@
 
-import com.codeborne.selenide.CollectionCondition;
-import com.codeborne.selenide.Condition;
-import com.codeborne.selenide.Selenide;
-import com.codeborne.selenide.SelenideElement;
+import com.codeborne.selenide.*;
 import io.restassured.response.Response;
 import org.junit.jupiter.api.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
+import java.io.InputStream;
 import java.util.Objects;
+import java.util.Properties;
 
 import static com.codeborne.selenide.Condition.*;
 import static com.codeborne.selenide.Selenide.*;
 import static io.restassured.RestAssured.given;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 public class SelenideTest {
 
-    ProjectWithRESTAssuredTest api = new ProjectWithRESTAssuredTest();
+    static ProjectWithRESTAssuredTest api = new ProjectWithRESTAssuredTest();
+
+    private static final Logger log = LoggerFactory.getLogger(SelenideTest.class);
+    private static String baseUrl;
+    private static String oneProduct;
+    private static String login;
+    private static String password;
+    private static String oneProductPrice;
+    private static String browserType;
+
+    @BeforeAll
+    static void loadConfig() throws Exception {
+        Properties props = new Properties();
+        try(InputStream is = SelenideTest.class.getClassLoader()
+                .getResourceAsStream("Configuration.properties")) {
+            assertNotNull(is, "Not found properties");
+            props.load(is);
+        }
+        baseUrl = props.getProperty("base.url");
+        oneProduct = props.getProperty("nameOneProduct");
+        oneProductPrice = props.getProperty("priceOneProduct");
+        login = props.getProperty("login");
+        password = props.getProperty("password");
+        browserType = props.getProperty("browser.name");
+    }
 
     @BeforeEach
     void setup() {
-        Selenide.open("http://localhost:8080");
+        log.info("Start autotest");
+        Configuration.browser = browserType;
+        open(baseUrl);
 
     }
 
     @AfterEach
     void close() {
         closeWebDriver();
+        log.info("Final autotest");
     }
 
     /**
@@ -58,16 +87,19 @@ public class SelenideTest {
         //Авторизация в админке
         auth.click();
         $x("//input[@id='username']").click();
-        $x("//input[@id='username']").sendKeys("admin");
+        System.out.println(login);
+        $x("//input[@id='username']").sendKeys(login);
         $x("//input[@id='password']").click();
-        $x("//input[@id='password']").sendKeys("secret123");
+        System.out.println(password);
+        $x("//input[@id='password']").sendKeys(password);
         singIn.click();
 
         //Добвление товара
         $x("//input[@id='n-name']").click();
-        $x("//input[@id='n-name']").sendKeys("Selenium");
+        $x("//input[@id='n-name']").sendKeys(oneProduct);
+        System.out.println(oneProduct);
         $x("//input[@id='n-price']").click();
-        $x("//input[@id='n-price']").sendKeys("125");
+        $x("//input[@id='n-price']").sendKeys(oneProductPrice);
         create.click();
 
         //Переход на витрину
@@ -75,7 +107,7 @@ public class SelenideTest {
         refresh();
 
         //Проверка добавленного товара на витрине
-        $x("//div[@data-name='Selenium']//h4").should(text("Selenium"));
+        $x("//div[@data-name='Selenium']//h4").should(text(oneProduct));
 
     }
 
