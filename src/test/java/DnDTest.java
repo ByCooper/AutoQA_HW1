@@ -1,24 +1,51 @@
 
+import com.codeborne.selenide.Configuration;
 import com.codeborne.selenide.DragAndDropOptions;
 import com.codeborne.selenide.SelenideElement;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Tag;
-import org.junit.jupiter.api.Test;
+import groovy.util.logging.Slf4j;
+import org.junit.jupiter.api.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.io.InputStream;
+import java.util.Properties;
 
 import static com.codeborne.selenide.Condition.*;
 import static com.codeborne.selenide.Selenide.*;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
+@Slf4j
 public class DnDTest {
+
+    private static final Logger log = LoggerFactory.getLogger(DnDTest.class);
+    private static String baseUrl;
+    private static String browserType;
+
+    @BeforeAll
+    static void loadConfig() throws Exception {
+        Properties props = new Properties();
+        try(InputStream is = DnDTest.class.getClassLoader()
+                .getResourceAsStream("Configuration.properties")) {
+            assertNotNull(is, "Not found properties");
+            props.load(is);
+        }
+        baseUrl = props.getProperty("base.url");
+        browserType = props.getProperty("browser.name");
+    }
+
 
     @BeforeEach
     void setup() {
-        open("http://localhost:8080");
+        log.info("Start Autotest");
+        Configuration.timeout = Long.parseLong(System.getProperty("timeout.global"));
+        Configuration.browser = browserType;
+        open(baseUrl);
     }
 
     @AfterEach
             void quit() {
         closeWebDriver();
+        log.info("Final Autotest");
     }
 
     /**

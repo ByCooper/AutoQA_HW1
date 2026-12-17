@@ -18,6 +18,10 @@ dependencies {
     implementation("io.rest-assured:rest-assured:6.0.1")
     implementation("org.seleniumhq.selenium:selenium-java:4.51.0")
     implementation("com.codeborne:selenide:7.19.3")
+    implementation("org.slf4j:slf4j-api:2.0.20")
+    compileOnly("org.projectlombok:lombok:1.18.46")
+    implementation("ch.qos.logback:logback-classic:1.6.6")
+    implementation("org.aeonbits.owner:owner:1.0.12")
 }
 /**
  * Запуск теста по тегу - в терминале ввести команду ./gradlew test -Ptags='one'
